@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applicant Dashboard - Revenue Department</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Language Switcher -->
+    <div class="language-switcher">
+        <button onclick="setLanguage('en')" class="lang-btn active">English</button>
+        <button onclick="setLanguage('ta')" class="lang-btn">தமிழ்</button>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Shop Header with Logo -->
+        <div class="shop-header">
+            <div class="shop-logo-section">
+                <!-- Your Shop Logo - Appears on all dashboards -->
+                <img src="/assets/shop-logo.png" alt="Guhan e-Sevai Centre" class="shop-logo">
+                <div class="shop-info">
+                    <h2 data-i18n="shop_name">இ-சேவை மையம்</h2>
+                    <p><span data-i18n="dept_name">Revenue Department - Certificate Services</span></p>
+                </div>
+            </div>
+            <div class="user-info">
+                <span class="user-name" id="display-name"></span>
+                <button class="logout-btn" onclick="showOperators()" style="margin-right: 10px; background: #17a2b8;" data-i18n="contact_support">Contact Support</button>
+                <button class="logout-btn" onclick="logout()" data-i18n="logout">Logout</button>
+            </div>
+        </div>
+
+        <!-- Certificate Guide Section -->
+        <div class="certificate-guide">
+            <div class="guide-header">
+                <i class="fas fa-info-circle" style="font-size: 32px;"></i>
+                <div>
+                    <h2 data-i18n="certificate_guide">📋 Certificate Guide - Revenue Department</h2>
+                    <p data-i18n="guide_subtitle">Select certificate type to see required documents</p>
+                </div>
+                <span class="revenue-badge">Tamil Nadu Revenue Department</span>
+            </div>
+            
+            <div class="certificate-grid" id="certificateGrid">
+                <!-- Certificate cards will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Status Notification Box -->
+        <div id="statusNotification" class="notification-box" style="display: none;">
+            <div class="notification-content">
+                <span class="notification-icon">📢</span>
+                <span id="notificationText"></span>
+            </div>
+            <span class="notification-close" onclick="closeNotification()">&times;</span>
+        </div>
+
+        <div class="dashboard-content">
+            <!-- Apply for Certificate Section -->
+            <div class="card">
+                <h3 data-i18n="apply_certificate"><i class="fas fa-file-alt"></i> Apply for New Certificate</h3>
+                
+                <!-- Selected Certificate Info -->
+                <div id="selectedCertInfo" class="selected-cert-info" style="display: none; background: #e8f4fd; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    <h4 id="selectedCertName"></h4>
+                    <p id="selectedCertPurpose"></p>
+                </div>
+
+                <form id="applicationForm" class="application-form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label data-i18n="certificate_type"><i class="fas fa-tag"></i> Certificate Type</label>
+                        <select id="certificateType" required onchange="updateRequiredDocs()">
+                            <option value="">-- Select Certificate Type --</option>
+                            <option value="birth">Birth Certificate - பிறப்புச் சான்றிதழ்</option>
+                            <option value="death">Death Certificate - இறப்புச் சான்றிதழ்</option>
+                            <option value="income">Income Certificate - வருமானச் சான்றிதழ்</option>
+                            <option value="community">Community Certificate - சாதிச் சான்றிதழ்</option>
+                            <option value="residence">Residence Certificate - குடியிருப்புச் சான்றிதழ்</option>
+                            <option value="chitta">Chitta / Adangal - சிட்டா / அடங்கல்</option>
+                            <option value="patta">Patta Transfer - பட்டா மாற்றம்</option>
+                            <option value="fmb">FMB / Survey Sketch - எஃப்.எம்.பி / அளவை வரைபடம்</option>
+                            <option value="legalheir">Legal Heir Certificate - சட்ட வாரிசுச் சான்றிதழ்</option>
+                            <option value="destitute">Destitute Certificate - ஆதரவற்றோர் சான்றிதழ்</option>
+                            <option value="agricultural">Agricultural Income - விவசாய வருமானம்</option>
+                            <option value="cultivation">Cultivation Certificate - பயிரிடுதல் சான்றிதழ்</option>
+                        </select>
+                    </div>
+
+                    <!-- Dynamic Required Documents Section -->
+                    <div id="requiredDocsGuide" class="required-docs-guide" style="display: none;">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Required Documents for this Certificate:</h4>
+                        <ul id="requiredDocsList" class="required-docs-list"></ul>
+                    </div>
+
+                    <!-- Document Uploads -->
+                    <div class="document-upload-section">
+                        <h4><i class="fas fa-upload"></i> Upload Documents</h4>
+                        
+                        <div id="aadharUpload" class="document-upload">
+                            <label><i class="fas fa-id-card"></i> Aadhar Card <span class="required-star">*</span></label>
+                            <div class="upload-box" onclick="document.getElementById('aadhar-upload').click()">
+                                <input type="file" id="aadhar-upload" accept=".pdf,.jpg,.jpeg,.png" style="display: none;" required>
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload or drag and drop</p>
+                                <p class="file-name" id="aadhar-name"></p>
+                                <small>Supported: PDF, JPG, PNG (Max 5MB)</small>
+                            </div>
+                        </div>
+
+                        <div id="rationUpload" class="document-upload">
+                            <label><i class="fas fa-utensils"></i> Ration Card <span class="required-star">*</span></label>
+                            <div class="upload-box" onclick="document.getElementById('ration-upload').click()">
+                                <input type="file" id="ration-upload" accept=".pdf,.jpg,.jpeg,.png" style="display: none;" required>
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload or drag and drop</p>
+                                <p class="file-name" id="ration-name"></p>
+                                <small>Supported: PDF, JPG, PNG (Max 5MB)</small>
+                            </div>
+                        </div>
+
+                        <div id="photoUpload" class="document-upload">
+                            <label><i class="fas fa-camera"></i> Passport Size Photo <span class="required-star">*</span></label>
+                            <div class="upload-box" onclick="document.getElementById('photo-upload').click()">
+                                <input type="file" id="photo-upload" accept=".jpg,.jpeg,.png" style="display: none;" required>
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload or drag and drop</p>
+                                <p class="file-name" id="photo-name"></p>
+                                <small>Supported: JPG, PNG (Max 2MB)</small>
+                            </div>
+                        </div>
+
+                        <!-- Additional documents container -->
+                        <div id="additionalDocs"></div>
+                    </div>
+
+                    <button type="submit" class="login-btn" data-i18n="submit_application">
+                        <i class="fas fa-paper-plane"></i> Submit Application
+                    </button>
+                </form>
+            </div>
+
+            <!-- My Applications Section -->
+            <div class="card">
+                <h3 data-i18n="my_applications"><i class="fas fa-history"></i> My Applications</h3>
+                <div class="applications-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="application_date">Date</th>
+                                <th data-i18n="certificate_type">Certificate Type</th>
+                                <th data-i18n="status">Status</th>
+                                <th data-i18n="rejection_reason">Reason</th>
+                                <th data-i18n="download_certificate">Certificate</th>
+                                <th data-i18n="feedback">Feedback</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applicationsList">
+                            <!-- Applications will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- My Certificates Section -->
+            <div class="card" style="display: none;" id="certificatesCard">
+                <h3 data-i18n="my_certificates"><i class="fas fa-certificate"></i> My Certificates</h3>
+                <div id="certificatesContainer" class="certificates-grid" style="display: none;">
+                    <!-- Certificates will be loaded here -->
+                </div>
+                <div id="noCertificatesMsg" style="text-align: center; padding: 30px; color: #666;">
+                    <i class="fas fa-folder-open" style="font-size: 50px; margin-bottom: 10px; color: #ccc;"></i>
+                    <p data-i18n="no_certificates">No approved certificates yet. Once your application is approved, your certificate will appear here.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificate Viewer Modal -->
+    <div id="certificateModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-certificate"></i> <span id="certModalTitle">Certificate</span></h3>
+                <span class="modal-close" onclick="closeCertificateModal()">&times;</span>
+            </div>
+            <div class="certificate-details">
+                <div class="cert-info-row">
+                    <label><strong>Certificate Type:</strong></label>
+                    <span id="certDetailType"></span>
+                </div>
+                <div class="cert-info-row">
+                    <label><strong>Application Date:</strong></label>
+                    <span id="certDetailAppDate"></span>
+                </div>
+                <div class="cert-info-row">
+                    <label><strong>Approval Date:</strong></label>
+                    <span id="certDetailApprovalDate"></span>
+                </div>
+                <div class="cert-info-row">
+                    <label><strong>Status:</strong></label>
+                    <span id="certDetailStatus"></span>
+                </div>
+                <div style="margin-top: 20px; text-align: center;">
+                    <button class="login-btn" id="downloadCertBtn" onclick="downloadCurrentCertificate()" style="width: 100%;">
+                        <i class="fas fa-download"></i> Download Certificate
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="feedback"><i class="fas fa-comment"></i> Submit Feedback</h3>
+                <span class="modal-close" onclick="closeFeedbackModal()">&times;</span>
+            </div>
+            <form id="feedbackForm" class="feedback-form">
+                <input type="hidden" id="feedbackApplicationId">
+                <textarea id="feedbackText" placeholder="Enter your feedback..." required></textarea>
+                <button type="submit" class="submit-btn" data-i18n="submit_feedback">Submit Feedback</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Support Staff Modal -->
+    <div id="supportModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-headset"></i> Contact Support Team</h3>
+                <span class="modal-close" onclick="document.getElementById('supportModal').style.display='none'">&times;</span>
+            </div>
+            <div id="supportStaffContainer" style="padding: 20px;">
+                <!-- Support staff will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

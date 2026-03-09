@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operator Dashboard - Revenue Department</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Language Switcher -->
+    <div class="language-switcher">
+        <button onclick="setLanguage('en')" class="lang-btn active">English</button>
+        <button onclick="setLanguage('ta')" class="lang-btn">தமிழ்</button>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Shop Header with Logo -->
+        <div class="shop-header">
+            <div class="shop-logo-section">
+                <img src="/assets/shop-logo.png" alt="Guhan e-Sevai Centre" class="shop-logo">
+                <div class="shop-info">
+                    <h2 data-i18n="shop_name">இ-சேவை மையம்</h2>
+                    <p><span data-i18n="dept_name">Revenue Department - Certificate Services</span></p>
+                </div>
+            </div>
+            <div class="user-info">
+                <span class="user-name">Subash</span>
+                <button class="logout-btn" onclick="logout()" data-i18n="logout">Logout</button>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="stats-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-bottom: 25px;">
+            <div class="stat-card" onclick="filterApplications('pending')" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px; border-radius: 8px; text-align: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                <i class="fas fa-clock fa-lg"></i>
+                <h3 style="margin: 5px 0; font-size: 24px;" id="pendingCount">0</h3>
+                <p style="margin: 0; font-size: 12px;">Pending</p>
+            </div>
+            <div class="stat-card" onclick="filterApplications('total')" style="background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%); color: white; padding: 12px; border-radius: 8px; text-align: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                <i class="fas fa-folder fa-lg"></i>
+                <h3 style="margin: 5px 0; font-size: 24px;" id="totalCount">0</h3>
+                <p style="margin: 0; font-size: 12px;">Total</p>
+            </div>
+            <div class="stat-card" onclick="filterApplications('rejected')" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white; padding: 12px; border-radius: 8px; text-align: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                <i class="fas fa-ban fa-lg"></i>
+                <h3 style="margin: 5px 0; font-size: 24px;" id="rejectedCount">0</h3>
+                <p style="margin: 0; font-size: 12px;">Rejected</p>
+            </div>
+            <div class="stat-card" onclick="filterApplications('approved')" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 12px; border-radius: 8px; text-align: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                <i class="fas fa-check-circle fa-lg"></i>
+                <h3 style="margin: 5px 0; font-size: 24px;" id="approvedCount">0</h3>
+                <p style="margin: 0; font-size: 12px;">Approved</p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="margin-bottom: 30px; display: flex; flex-direction: column; gap: 10px; max-width: 300px;">
+            <button onclick="showAllUsers()" class="login-btn" style="padding: 10px 20px; font-size: 14px; background: #1e5799; border-radius: 6px;">
+                <i class="fas fa-users"></i> Show All Users
+            </button>
+            <button onclick="showAllMessages()" class="login-btn" style="padding: 10px 20px; font-size: 14px; background: #17a2b8; border-radius: 6px;">
+                <i class="fas fa-envelope"></i> Messages
+            </button>
+                <button id="feedbacksBtn" class="login-btn" style="padding: 10px 20px; font-size: 14px; background: #6f42c1; border-radius: 6px;">
+                    <i class="fas fa-comment-dots"></i> Applicant Feedbacks
+                </button>
+            <button onclick="generateReport()" class="login-btn" style="padding: 10px 20px; font-size: 14px; background: #20c997; border-radius: 6px;">
+                <i class="fas fa-file-download"></i> Generate Report
+            </button>
+
+        <div class="dashboard-content">
+            <!-- Pending Applications Section -->
+            <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <!-- Card Header -->
+                <div style="background: linear-gradient(135deg, #6c63ff 0%, #5a52d5 100%); color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0; font-size: 18px; font-weight: 600;"><i class="fas fa-hourglass-half"></i> Pending Applications</h3>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="pendingClearBtn" onclick="clearPendingApplications()" style="display:flex;align-items:center;justify-content:center;width:42px;height:42px;background: rgba(255,255,255,0.12);border: 1px solid rgba(255,255,255,0.14);border-radius:8px;cursor:pointer;transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.25)'" onmouseout="this.style.background='rgba(255,255,255,0.12)'" title="Clear Applications List">
+                            <i class="fas fa-times" style="color: white; font-size: 18px;"></i>
+                        </button>
+                        <button id="pendingFilterBtn" onclick="filterApplications('pending')" style="display:flex;align-items:center;justify-content:center;width:42px;height:42px;background: rgba(255,255,255,0.12);border: 1px solid rgba(255,255,255,0.14);border-radius:8px;cursor:pointer;transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.25)'" onmouseout="this.style.background='rgba(255,255,255,0.12)'">
+                            <i class="fas fa-filter" style="color: white; font-size: 18px;"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Table Section -->
+                <div style="padding: 20px; overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                        <thead>
+                            <tr style="border-bottom: 3px solid #6c63ff;">
+                                <th style="padding: 15px; text-align: left; font-weight: 600; color: #333; width: 12%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Date</th>
+                                <th style="padding: 15px; text-align: left; font-weight: 600; color: #333; width: 30%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Applicant Name</th>
+                                <th style="padding: 15px; text-align: left; font-weight: 600; color: #333; width: 28%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Certificate Type</th>
+                                <th style="padding: 15px; text-align: left; font-weight: 600; color: #333; width: 15%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Documents</th>
+                                <th style="padding: 15px; text-align: center; font-weight: 600; color: #333; width: 15%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pendingApplicationsList">
+                            <!-- Pending applications will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Details Modal -->
+    <div id="applicationModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-invoice"></i> Application Details</h3>
+                <span class="modal-close" onclick="closeApplicationModal()">&times;</span>
+            </div>
+            <div id="applicationDetails" style="margin-bottom: 20px;"></div>
+            
+            <!-- Documents Preview -->
+            <div id="documentsPreview" style="margin-bottom: 20px;">
+                <h4><i class="fas fa-file-pdf"></i> Uploaded Documents:</h4>
+                <div id="docLinks" style="display: flex; gap: 10px; flex-wrap: wrap;"></div>
+            </div>
+            
+            <!-- Approve/Reject Direct Actions -->
+            <div style="margin-top: 30px;">
+                <h4 style="margin-bottom: 15px; color: #333;">Take Action</h4>
+                
+                <!-- Approve Section -->
+                <div style="margin-bottom: 15px; padding: 15px; background: #e8f5e9; border-left: 4px solid #28a745; border-radius: 4px;">
+                    <p style="margin: 0 0 10px 0; color: #555; font-weight: 500;">Approve this application?</p>
+                    <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+                        <label for="certificateFileInput" style="font-size:13px; color:#333; background: #fff; padding:6px 8px; border-radius:4px;">Attach Certificate</label>
+                        <input id="certificateFileInput" type="file" accept=".pdf,.jpg,.png" style="flex:1;" />
+                    </div>
+                    <button onclick="submitApproval()" class="submit-btn" style="background: #28a745; width: 100%; padding: 10px;">
+                        <i class="fas fa-check"></i> Approve Application
+                    </button>
+                </div>
+
+                <!-- Reject Section -->
+                <div style="padding: 15px; background: #ffebee; border-left: 4px solid #dc3545; border-radius: 4px;">
+                    <p style="margin: 0 0 10px 0; color: #555; font-weight: 500;">Reject this application?</p>
+                    <textarea id="rejectionReason" rows="2" style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px;" placeholder="Enter reason for rejection..." required></textarea>
+                    <button onclick="submitRejection()" class="submit-btn" style="background: #dc3545; width: 100%; padding: 10px;">
+                        <i class="fas fa-times"></i> Reject Application
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages Modal -->
+    <div id="messagesModal" class="modal">
+        <div class="modal-content" style="max-width: 900px; max-height: 80vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h3><i class="fas fa-envelope"></i> Messages from Applicants</h3>
+                <span class="modal-close" onclick="closeMessagesModal()">&times;</span>
+            </div>
+            <div style="padding: 20px;">
+                <div id="messagesContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+                    <!-- Messages will be loaded here -->
+                </div>
+            </div>
+
+                <!-- Feedbacks Modal -->
+                <div id="feedbacksModal" class="modal">
+                    <div class="modal-content" style="max-width: 900px; max-height: 80vh; overflow-y: auto;">
+                        <div class="modal-header">
+                            <h3><i class="fas fa-comment-dots"></i> Applicant Feedbacks</h3>
+                            <span class="modal-close" onclick="closeFeedbacksModal()">&times;</span>
+                        </div>
+                        <div style="padding: 20px;">
+                            <div id="feedbacksContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+                                <!-- Feedback cards will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        </div>
+    </div>
+
+    <!-- Message Conversation Modal -->
+    <div id="conversationModal" class="modal">
+        <div class="modal-content" style="max-width: 700px; max-height: 80vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h3><i class="fas fa-comments"></i> Conversation with <span id="conversationApplicantName"></span></h3>
+                <span class="modal-close" onclick="closeConversationModal()">&times;</span>
+            </div>
+            <div style="padding: 20px;">
+                <div id="conversationMessages" style="
+                    max-height: 300px;
+                    overflow-y: auto;
+                    padding: 15px;
+                    background: #f9f9f9;
+                    border-radius: 5px;
+                    margin-bottom: 15px;
+                ">
+                    <!-- Messages will be loaded here -->
+                </div>
+                <textarea id="operatorReplyInput" placeholder="Type your reply..." style="
+                    width: 100%;
+                    padding: 10px;
+                    border: 1px solid #ddd;
+                    border-radius: 4px;
+                    font-family: Arial;
+                    min-height: 80px;
+                    margin-bottom: 10px;
+                    resize: vertical;
+                "></textarea>
+                <button onclick="sendOperatorReply()" style="
+                    width: 100%;
+                    padding: 10px;
+                    background: #17a2b8;
+                    color: white;
+                    border: none;
+                    border-radius: 4px;
+                    cursor: pointer;
+                    font-weight: bold;
+                ">Send Reply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtered Applications Modal -->
+    <div id="filterModal" class="modal">
+        <div class="modal-content" style="max-width: 1000px; max-height: 85vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h3 id="filterModalTitle"><i class="fas fa-filter"></i> Applications</h3>
+                <span class="modal-close" onclick="closeFilterModal()">&times;</span>
+            </div>
+            <div style="padding: 20px;">
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                        <thead>
+                            <tr style="background: linear-gradient(135deg, #6c63ff 0%, #5a52d5 100%); color: white; border-bottom: 2px solid #5a52d5;">
+                                <th style="padding: 15px; text-align: left; font-weight: 600; width: 12%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Date</th>
+                                <th style="padding: 15px; text-align: left; font-weight: 600; width: 30%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Applicant Name</th>
+                                <th style="padding: 15px; text-align: left; font-weight: 600; width: 24%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Certificate Type</th>
+                                <th style="padding: 15px; text-align: left; font-weight: 600; width: 12%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Status</th>
+                                <th style="padding: 15px; text-align: left; font-weight: 600; width: 12%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Documents</th>
+                                <th style="padding: 15px; text-align: center; font-weight: 600; width: 10%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="filterTableBody">
+                            <!-- Filtered applications will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

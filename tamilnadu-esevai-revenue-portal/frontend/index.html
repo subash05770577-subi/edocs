@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tamil Nadu e-Sevai - Revenue Department</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Language Switcher -->
+    <div class="language-switcher">
+        <button onclick="setLanguage('en')" class="lang-btn active" id="lang-en">English</button>
+        <button onclick="setLanguage('ta')" class="lang-btn" id="lang-ta">தமிழ்</button>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <!-- TN Government Logo - Only on Login Page -->
+            <img src="/assets/tn-gov-logo.png" alt="Tamil Nadu Government" class="tn-logo" id="tn-logo">
+            <h1 data-i18n="app_title">தமிழ்நாடு இ-சேவை மையம்</h1>
+            <h2 data-i18n="app_subtitle">Tamil Nadu e-Sevai Centre</h2>
+            <p data-i18n="dept_name">Revenue Department - Certificate Services</p>
+        </div>
+
+        <!-- Shop Details Section -->
+        <div class="shop-details-card" id="shopDetailsCard">
+            <div class="shop-details-content" id="shopDetailsContent">
+                <h3 data-i18n="shop_welcome">Welcome to Guhan E-Sevai Maiyam</h3>
+                <p data-i18n="shop_description">Guhan E-Sevai Maiyam is your trusted center for all government and online services. We provide fast and reliable services such as Aadhaar updates, PAN card services, bill payments, online applications, certificate services, and many more digital services.</p>
+                <p data-i18n="shop_aim">Our aim is to offer accurate, secure, and customer-friendly service to everyone.</p>
+                <div class="shop-contact-info">
+                    <p><strong>📍 <span data-i18n="shop_address">Address</span>:</strong> <span data-i18n="shop_address_detail">Mahalakshmi Nagar, Palladam, Naranapuram – 641664</span></p>
+                    <p><strong>📞 <span data-i18n="shop_phone">Phone</span>:</strong> <span data-i18n="shop_phone_detail">75997 7850, 99659 70414</span></p>
+                </div>
+                <p class="shop-tagline" data-i18n="shop_tagline">"Trusted Service, Reliable Support."</p>
+            </div>
+        </div>
+
+        <div class="login-container">
+            <div class="login-tabs">
+                <button class="tab-btn active" onclick="switchTab('applicant')" data-i18n="applicant_login">Applicant Login</button>
+                <button class="tab-btn" onclick="switchTab('operator')" data-i18n="operator_login">Operator Login</button>
+            </div>
+
+            <!-- Applicant Login Form -->
+            <div id="applicant-login" class="login-form active">
+                <h3 data-i18n="applicant_login">Applicant Login</h3>
+                <p class="register-link">
+                    <span data-i18n="new_user">New user?</span> 
+                    <a href="#" onclick="showRegister()" data-i18n="register">Register here</a>
+                </p>
+                
+                <form id="applicantLoginForm">
+                    <div class="form-group">
+                        <label data-i18n="username"><i class="fas fa-envelope"></i> Email / Username</label>
+                        <input type="text" id="applicant-username" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="password"><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="applicant-password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="login-btn" data-i18n="login">Login</button>
+                </form>
+            </div>
+
+            <!-- Applicant Registration Form -->
+            <div id="applicant-register" class="login-form">
+                <h3 data-i18n="register">New Applicant Registration</h3>
+                <form id="applicantRegisterForm">
+                    <div class="form-group">
+                        <label data-i18n="full_name"><i class="fas fa-user"></i> Full Name</label>
+                        <input type="text" id="reg-name" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="username"><i class="fas fa-envelope"></i> Email</label>
+                        <input type="email" id="reg-email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="phone"><i class="fas fa-phone"></i> Phone Number</label>
+                        <input type="tel" id="reg-phone" placeholder="10 digit mobile number" required pattern="[0-9]{10}">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="password"><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="reg-password" placeholder="Create password (min 6 characters)" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="address"><i class="fas fa-map-marker-alt"></i> Address</label>
+                        <textarea id="reg-address" rows="3" placeholder="Enter your full address" required></textarea>
+                    </div>
+                    <button type="submit" class="login-btn" data-i18n="register">Register</button>
+                </form>
+                <p class="register-link">
+                    <span data-i18n="already_registered">Already registered?</span> 
+                    <a href="#" onclick="showLogin()" data-i18n="login">Login here</a>
+                </p>
+            </div>
+
+            <!-- Operator Login Form -->
+            <div id="operator-login" class="login-form">
+                <h3 data-i18n="operator_login">Operator Login</h3>
+                <form id="operatorLoginForm">
+                    <div class="form-group">
+                        <label data-i18n="username"><i class="fas fa-user"></i> Username</label>
+                        <input type="text" id="operator-username" placeholder="Enter username" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="password"><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="operator-password" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="login-btn" data-i18n="login">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div id="notificationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="notificationTitle">Notification</h3>
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="notificationMessage"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
